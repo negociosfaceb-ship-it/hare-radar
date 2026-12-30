@@ -226,6 +226,7 @@
         form.reset();
         (window.dataLayer = window.dataLayer || []).push({ event: "form_enviado" });
         avisar("Recebemos seu contato. Em breve falamos com você.", "ok");
+        if (typeof window.fbq === "function") fbq("track", "Lead", { content_name: "Formulário de contato" });
       } catch (e) {
         console.warn("Falha no envio do formulário:", e);
         avisar("Não foi possível enviar agora. Chame a gente no WhatsApp.", "falha");

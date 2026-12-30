@@ -5,7 +5,13 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.dataLayer = window.dataLayer || [];
-  const evento = (nome, extra = {}) => window.dataLayer.push({ event: nome, ...extra });
+  const evento = (nome, extra = {}) => {
+    window.dataLayer.push({ event: nome, ...extra });
+    // Meta Pixel: conversões principais (só são enviadas com consentimento)
+    if (typeof window.fbq !== "function") return;
+    if (nome === "clique_cta" && /wa\.me|whatsapp/i.test(extra.destino || "")) fbq("track", "Contact", { content_name: extra.cta || "" });
+    if (nome === "diagnostico_concluido") fbq("track", "Lead", { content_name: "Diagnóstico HARE RADAR", content_category: extra.cenario || "" });
+  };
 
   /* ── Eventos de clique (prontos para o Google Tag Manager) ──────────────── */
   document.addEventListener("click", (e) => {
@@ -195,6 +201,7 @@
   const aviso = $(".cookies");
   const aplicar = (escolha) => {
     window.HARE_CONSENTIMENTO = escolha;
+    if (typeof window.fbq === "function") fbq("consent", escolha === "aceito" ? "grant" : "revoke");
     evento("consentimento", { analytics: escolha === "aceito" ? "granted" : "denied", ads: escolha === "aceito" ? "granted" : "denied" });
     // Para ativar o Google Tag Manager depois, carregue o container aqui somente quando escolha === "aceito".
   };
